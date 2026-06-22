@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+
+  postgres:
+    image: postgres:16
+    container_name: flete_postgres
+    environment:
+      POSTGRES_USER: flete_user
+      POSTGRES_PASSWORD: flete_pass
+      POSTGRES_DB: fletes_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d
+
+  minio:
+    image: minio/minio
+    container_name: flete_minio
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    command: server /data --console-address ":9001"
+    volumes:
+      - miniodata:/data
+
+  jenkins:
+    build: ./jenkins
+    container_name: flete_jenkins
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - jenkinsdata:/var/jenkins_home
+      - ./src:/workspace/src
+      - ./data:/workspace/data
+    depends_on:
+      - postgres
+      - minio
+
+  dashboard:
+    build: ./dashboard
+    container_name: flete_dashboard
+    ports:
+      - "8501:8501"
+    depends_on:
+      - postgres
+    environment:
+      - DB_HOST=postgres
+
+volumes:
+  pgdata:
+  miniodata:
+  jenkinsdata:
