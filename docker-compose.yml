@@ -38,19 +38,18 @@ services:
       - jenkinsdata:/var/jenkins_home
       - ./src:/workspace/src
       - ./data:/workspace/data
+    environment:
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=fletes_db
+      - DB_USER=flete_user
+      - DB_PASS=flete_pass
+      - MINIO_ENDPOINT=http://minio:9000
+      - MINIO_ACCESS_KEY=minioadmin
+      - MINIO_SECRET_KEY=minioadmin
     depends_on:
       - postgres
       - minio
-
-  dashboard:
-    build: ./dashboard
-    container_name: flete_dashboard
-    ports:
-      - "8501:8501"
-    depends_on:
-      - postgres
-    environment:
-      - DB_HOST=postgres
 
 volumes:
   pgdata:
